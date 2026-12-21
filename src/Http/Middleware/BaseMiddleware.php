@@ -4,6 +4,7 @@ namespace Ferranfg\Base\Http\Middleware;
 
 use Closure;
 use Illuminate\Support\Str;
+use Stripe\Stripe;
 
 class BaseMiddleware
 {
@@ -39,6 +40,9 @@ class BaseMiddleware
 
             if ($redirect) return redirect($redirect->to, $redirect->status);
         }
+
+        // Spark registers GET /stripe/token on every site: 404 instead of a 500 when there is no Stripe key
+        abort_if($request->is('stripe/token') and class_exists(Stripe::class) and ! Stripe::getApiKey(), 404);
 
         view()->share([
             'meta_title' => config('base.meta_title'),
