@@ -15,6 +15,7 @@ use Ferranfg\Base\Traits\HasSlug;
 use Ferranfg\Base\Traits\HasVisits;
 use Ferranfg\Base\Traits\HasMetadata;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Database\Eloquent\Model;
 use Ferranfg\Base\Notifications\PostNewsletter;
 use Ferranfg\Base\Traits\IsShareable;
@@ -219,7 +220,7 @@ class Post extends Model implements Feedable
             ];
 
             (new Client)->get("{$endpoint}?" . http_build_query([
-                'url' => route('html2img.preview', $params),
+                'url' => URL::signedRoute('html2img.preview', $params),
                 'wait' => 2000,
             ]));
 

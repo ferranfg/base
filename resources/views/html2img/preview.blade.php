@@ -34,9 +34,8 @@
             width: '{{ $width }}',
             height: '{{ $height }}',
         }).then(canvas => {
-            axios.post('/html2img', {
+            axios.post(@json($upload_url), {
                 _token: '{{ csrf_token() }}',
-                filename: '{{ $filename }}',
                 image: canvas.toDataURL()
             }).then(response => {
                 console.log(response.data)
