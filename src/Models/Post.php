@@ -16,6 +16,7 @@ use Spatie\Activitylog\LogOptions;
 use Ferranfg\Base\Traits\HasVisits;
 use Ferranfg\Base\Traits\HasMetadata;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Translatable\HasTranslations;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -237,7 +238,7 @@ class Post extends Model implements Feedable
             ];
 
             (new Client)->get("{$endpoint}?" . http_build_query([
-                'url' => route('html2img.preview', $params),
+                'url' => URL::signedRoute('html2img.preview', $params),
                 'wait' => 2000,
             ]));
 

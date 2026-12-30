@@ -7,6 +7,7 @@ use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Intervention\Image\Facades\Image;
 
 class Html2imgController extends Controller
@@ -23,13 +24,16 @@ class Html2imgController extends Controller
     {
         Debugbar::disable();
 
+        abort_unless($request->hasValidSignature(), 403);
         abort_unless($request->filename and $request->template, 422, 'Filename and template is required.');
 
         $width = $request->get('width', 540);
         $height = $request->get('height', 540);
 
         return view('base::html2img.preview', [
-            'filename' => $request->filename,
+            'upload_url' => URL::temporarySignedRoute('html2img.generate', now()->addMinutes(15), [
+                'filename' => $request->filename,
+            ]),
             'template' => $request->template,
             'background' => img_url($request->get('background', hero_image()), [
                 ['width' => $width * 2, 'height' => $height * 2]
@@ -50,15 +54,18 @@ class Html2imgController extends Controller
      */
     public function generate(Request $request)
     {
+        abort_unless($request->hasValidSignature(), 403);
+
         $this->validate($request, [
-            'filename' => 'required',
-            'image' => 'required',
+            'image' => 'required|string|starts_with:data:image/png;base64,',
         ]);
 
-        Storage::put($request->filename, Image::make($request->image)->encode('png'));
+        $filename = $request->query('filename');
+
+        Storage::put($filename, Image::make($request->image)->encode('png'));
 
         return response()->json([
-            'url' => Storage::url($request->filename)
+            'url' => Storage::url($filename)
         ]);
     }
 }
